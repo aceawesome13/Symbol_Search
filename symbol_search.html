@@ -75,19 +75,18 @@ const form_trial = {
   questions: [
     {
       prompt:
-        '<p style="font-size:24px;">参加者IDを入力してください</p>',
+        '<p style="font-size:24px;">参加者ID</p>',
       name: "ID",
       required: true
     },
     {
       prompt:
-        '<p style="font-size:24px;">検査日を入力してください</p>' +
-        `<p>1～${TOTAL_DAYS}の数字を入力してください。</p>`,
+        `<p style="font-size:24px;">検査日（1〜${TOTAL_DAYS}）</p>`,
       name: "DAY",
       required: true
     }
   ],
-
+  
   button_label: "次へ",
 
   on_load: function() {
