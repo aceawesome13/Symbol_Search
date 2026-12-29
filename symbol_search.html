@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Symbol Search</title>
 
   <script src="https://unpkg.com/jspsych@7.3.2"></script>
@@ -12,7 +14,9 @@
   <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.1.2"></script>
   <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.2"></script>
   <script src="https://unpkg.com/@jspsych-contrib/plugin-pipe"></script>
+
   <link href="https://unpkg.com/jspsych@7.3.2/css/jspsych.css" rel="stylesheet" />
+
   <style>
     #done {
       display: block;
@@ -20,322 +24,697 @@
       padding: 16px 32px;
       font-size: 20px;
     }
-   .jspsych-btn {
+
+    .jspsych-btn {
       font-size: 20px;
       padding: 10px 20px;
     }
   </style>
 </head>
+
 <body></body>
 
 <script>
+
+  // ========================================
+  // 기본 설정
+  // ========================================
+
   const jsPsych = initJsPsych();
 
   const expID = "owOXtEp7X285";
+
+  const TOTAL_DAYS = 3;
+
   let participant_id = "";
+
+  let dayNumber = 1;
+
+
+  // ========================================
+  // 전체 화면
+  // ========================================
 
   const fullscreen = {
     type: jsPsychFullscreen,
-    message: '<p style="font-size: 24px;">1全画表示に切り替えます</p>',
+    message:
+      '<p style="font-size:24px;">全画面表示に切り替えます</p>',
     button_label: "開始",
     fullscreen_mode: true
   };
 
+
+  // ========================================
+  // 참가자 ID 입력
+  // ========================================
+
   const form_trial = {
     type: jsPsychSurveyText,
+
     questions: [
       {
-        prompt: '<p style="font-size: 24px;">参加者IDを入力してください</p>',
+        prompt:
+          '<p style="font-size:24px;">参加者IDを入力してください</p>',
         name: "ID",
         required: true
       }
     ],
+
     button_label: "次へ",
+
     on_finish: function(data) {
-      participant_id = data.response.ID;
+
+      participant_id = data.response.ID.trim();
+
+      jsPsych.data.addProperties({
+        participant_id: participant_id
+      });
+
     }
   };
+
+
+  // ========================================
+  // 검사일 선택
+  // ========================================
+
+  const day_selection = {
+
+    type: jsPsychHtmlButtonResponse,
+
+    stimulus:
+      '<p style="font-size:24px;">検査日を選択してください</p>',
+
+    choices: Array.from(
+      { length: TOTAL_DAYS },
+      (_, i) => `${i + 1}日目`
+    ),
+
+    on_finish: function(data) {
+
+      dayNumber = Number(data.response) + 1;
+
+      jsPsych.data.addProperties({
+        participant_id: participant_id,
+        day: dayNumber,
+        task: "SST"
+      });
+
+    }
+  };
+
+
+  // ========================================
+  // 과제 설명
+  // ========================================
 
   const welcome = {
     type: jsPsychHtmlButtonResponse,
+
     stimulus:
       "<p style='font-size:15pt;'>上と下に記号のペアが出ます。</p>" +
       "<p style='font-size:15pt;'>上と同じペアを下から選んでください。</p>" +
-      "<img src='/Symbol_Search/ex-01.png' style='width:250px; height:350px;'>",
+      "<img src='./ex-01.png' style='width:250px; height:350px;'>",
+
     choices: ["次へ"]
   };
 
+
   const instruction = {
     type: jsPsychHtmlButtonResponse,
+
     stimulus:
-      "<p><span style='font-size: 15pt'>できるだけ早く、正しく選んでください。</span></p>" +
-      "<p><span style='font-size: 15pt'>スタートを押して課題を開始してください。</span></p>",
+      "<p style='font-size:15pt;'>できるだけ早く、正しく選んでください。</p>" +
+      "<p style='font-size:15pt;'>スタートを押して課題を開始してください。</p>",
+
     choices: ["スタート"]
   };
 
+
+  // ========================================
+  // 이미지 목록
+  // ========================================
+
   const allImages = [
-    "/Symbol_Search/ss-01.svg",
-    "/Symbol_Search/ss-02.svg",
-    "/Symbol_Search/ss-03.svg",
-    "/Symbol_Search/ss-04.svg",
-    "/Symbol_Search/ss-05.svg",
-    "/Symbol_Search/ss-06.svg",
-    "/Symbol_Search/ss-07.svg",
-    "/Symbol_Search/ss-08.svg",
-    "/Symbol_Search/ss-09.svg",
-    "/Symbol_Search/ss-10.svg",
-    "/Symbol_Search/ss-11.svg",
-    "/Symbol_Search/ss-12.svg",
-    "/Symbol_Search/ss-13.svg",
-    "/Symbol_Search/ss-14.svg",
-    "/Symbol_Search/ss-15.svg",
-    "/Symbol_Search/ss-16.svg",
-    "/Symbol_Search/ss-17.svg",
-    "/Symbol_Search/ss-18.svg",
-    "/Symbol_Search/ss-19.svg",
-    "/Symbol_Search/ss-20.svg",
-    "/Symbol_Search/ss-21.svg",
-    "/Symbol_Search/ss-22.svg",
-    "/Symbol_Search/ss-23.svg",
-    "/Symbol_Search/ss-24.svg"
+
+    "./ss-01.svg",
+    "./ss-02.svg",
+    "./ss-03.svg",
+    "./ss-04.svg",
+    "./ss-05.svg",
+    "./ss-06.svg",
+    "./ss-07.svg",
+    "./ss-08.svg",
+    "./ss-09.svg",
+    "./ss-10.svg",
+    "./ss-11.svg",
+    "./ss-12.svg",
+    "./ss-13.svg",
+    "./ss-14.svg",
+    "./ss-15.svg",
+    "./ss-16.svg",
+    "./ss-17.svg",
+    "./ss-18.svg",
+    "./ss-19.svg",
+    "./ss-20.svg",
+    "./ss-21.svg",
+    "./ss-22.svg",
+    "./ss-23.svg",
+    "./ss-24.svg"
+
   ];
-const preload = {
-  type: jsPsychPreload,
-  images: [
-    "/Symbol_Search/ex-01.png",
-    ...allImages
-  ],
-  show_progress_bar: true
-};
+
+
+  // ========================================
+  // 이미지 사전 로딩
+  // ========================================
+
+  const preload = {
+
+    type: jsPsychPreload,
+
+    images: [
+      "./ex-01.png",
+      ...allImages
+    ],
+
+    show_progress_bar: true
+
+  };
+
+
+  // ========================================
+  // 랜덤 이미지 선택
+  // ========================================
+
   function getRandomImage(images) {
-    const randomIndex = Math.floor(Math.random() * images.length);
+
+    const randomIndex =
+      Math.floor(Math.random() * images.length);
+
     return images[randomIndex];
+
   }
+
+
+  // ========================================
+  // 이미지 페어 생성 함수
+  // ========================================
+
+  function makeTargetPair(images) {
+
+    return (
+      "<div style='display:inline-block; border:4px solid black; padding:0; margin-right:5px; width:100px; text-align:center;'>" +
+
+      "<div style='display:flex; flex-direction:column; align-items:center;'>" +
+
+      "<img src='" + images[0] +
+      "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
+
+      "<img src='" + images[1] +
+      "' width='140px' height='130px' style='margin-top:-25px;'/>" +
+
+      "</div></div>"
+    );
+
+  }
+
+
+  function makeFramePair(images) {
+
+    return (
+      "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center; margin-right:10px;'>" +
+
+      "<img src='" + images[0] +
+      "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
+
+      "<img src='" + images[1] +
+      "' width='140px' height='130px' style='margin-top:-25px;'/>" +
+
+      "</div>"
+    );
+
+  }
+
+
+  function makeStimulus(frameImages) {
+
+    return (
+      "<div style='display:flex; flex-direction:column; align-items:center; margin-bottom:0; padding:10px;'>" +
+
+      "<div style='display:flex; justify-content:center;'>" +
+
+      makeFramePair(frameImages[0]) +
+      makeFramePair(frameImages[1]) +
+      makeFramePair(frameImages[2]) +
+
+      "</div>" +
+
+      "<div style='text-align:center; margin:20px; font-size:18px;'>" +
+      "どれが上のペアと一致しますか？" +
+      "</div>" +
+
+      "</div>"
+    );
+
+  }
+
+
+  // ========================================
+  // Stimuli 생성
+  // ========================================
 
   const stimuli = [];
 
-  /* normal */
+
+  // ========================================
+  // Normal trials
+  // ========================================
+
   for (let i = 0; i < 2; i++) {
+
     const chosenImages = [];
+
     while (chosenImages.length < 22) {
-      const randomImage = getRandomImage(allImages);
+
+      const randomImage =
+        getRandomImage(allImages);
+
       if (!chosenImages.includes(randomImage)) {
+
         chosenImages.push(randomImage);
+
       }
+
     }
 
+
     const frameImages = [
+
       [chosenImages[0], chosenImages[1]],
       [chosenImages[2], chosenImages[3]],
       [chosenImages[4], chosenImages[5]]
+
     ];
 
-    const correctFrameIndex = Math.floor(Math.random() * 3);
-    const targetImages = frameImages[correctFrameIndex];
+
+    const correctFrameIndex =
+      Math.floor(Math.random() * 3);
+
+    const targetImages =
+      frameImages[correctFrameIndex];
+
 
     const additionalTargetImages = [];
+
+
     while (additionalTargetImages.length < 2) {
-      const additionalTargetImage = getRandomImage(
-        allImages.filter(img =>
-          !chosenImages.includes(img) &&
-          !additionalTargetImages.includes(img)
-        )
+
+      const additionalTargetImage =
+        getRandomImage(
+
+          allImages.filter(img =>
+
+            !chosenImages.includes(img) &&
+            !additionalTargetImages.includes(img)
+
+          )
+
+        );
+
+      additionalTargetImages.push(
+        additionalTargetImage
       );
-      additionalTargetImages.push(additionalTargetImage);
+
     }
 
-    const combinedTargets = [
-      "<div style='display:inline-block; border:4px solid black; padding:0; margin-right:5px; width:100px; text-align:center;'>" +
-        "<div style='display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + targetImages[0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + targetImages[1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div></div>",
 
-      "<div style='display:inline-block; border:4px solid black; padding:0; margin-right:5px; width:100px; text-align:center;'>" +
-        "<div style='display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + additionalTargetImages[0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + additionalTargetImages[1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div></div>"
+    const combinedTargets = [
+
+      makeTargetPair(targetImages),
+
+      makeTargetPair(additionalTargetImages)
+
     ];
+
 
     let shuffledTargets;
     let correctPosition;
 
+
     if (Math.random() < 0.5) {
-      shuffledTargets = [combinedTargets[0], combinedTargets[1]];
+
+      shuffledTargets = [
+
+        combinedTargets[0],
+        combinedTargets[1]
+
+      ];
+
       correctPosition = 0;
+
     } else {
-      shuffledTargets = [combinedTargets[1], combinedTargets[0]];
+
+      shuffledTargets = [
+
+        combinedTargets[1],
+        combinedTargets[0]
+
+      ];
+
       correctPosition = 1;
+
     }
+
 
     stimuli.push({
-      stimulus:
-        "<div style='display:flex; flex-direction:column; align-items:center; margin-bottom:0; padding:10px;'>" +
-        "<div style='display:flex; justify-content:center;'>" +
 
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center; margin-right:10px;'>" +
-        "<img src='" + frameImages[0][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[0][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
+      stimulus: makeStimulus(frameImages),
 
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center; margin-right:10px;'>" +
-        "<img src='" + frameImages[1][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[1][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
-
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + frameImages[2][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[2][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
-        "</div>" +
-        "<div style='text-align:center; margin:20px; font-size:18px;'>どれが上のペアと一致しますか？</div>" +
-        "</div>",
       target: shuffledTargets,
+
       data: {
+
         no: (i + 1).toString(),
+
         stim_type: "normal",
+
         correct_position: correctPosition
+
       }
+
     });
+
   }
 
-  /* lure */
+
+  // ========================================
+  // Lure trials
+  // ========================================
+
   for (let i = 0; i < 2; i++) {
+
     const chosenImages = [];
+
+
     while (chosenImages.length < 22) {
-      const randomImage = getRandomImage(allImages);
+
+      const randomImage =
+        getRandomImage(allImages);
+
       if (!chosenImages.includes(randomImage)) {
+
         chosenImages.push(randomImage);
+
       }
+
     }
 
+
     const frameImages = [
+
       [chosenImages[0], chosenImages[1]],
       [chosenImages[2], chosenImages[3]],
       [chosenImages[4], chosenImages[5]]
+
     ];
 
-    const correctFrameIndex = Math.floor(Math.random() * 3);
-    const targetImages = frameImages[correctFrameIndex];
+
+    const correctFrameIndex =
+      Math.floor(Math.random() * 3);
+
+    const targetImages =
+      frameImages[correctFrameIndex];
+
 
     const additionalTargetImages = [];
+
     let additionalTargetImage;
 
-    do {
-      additionalTargetImage = chosenImages[Math.floor(Math.random() * 3) * 2];
-    } while (additionalTargetImage === targetImages[0]);
 
-    additionalTargetImages.push(additionalTargetImage);
+    do {
+
+      additionalTargetImage =
+        chosenImages[
+          Math.floor(Math.random() * 3) * 2
+        ];
+
+    } while (
+      additionalTargetImage === targetImages[0]
+    );
+
+
+    additionalTargetImages.push(
+      additionalTargetImage
+    );
+
 
     while (additionalTargetImages.length < 2) {
-      const anotherTargetImage = getRandomImage(
-        allImages.filter(img =>
-          !chosenImages.includes(img) &&
-          !additionalTargetImages.includes(img) &&
-          img !== targetImages[0]
-        )
+
+      const anotherTargetImage =
+        getRandomImage(
+
+          allImages.filter(img =>
+
+            !chosenImages.includes(img) &&
+            !additionalTargetImages.includes(img) &&
+            img !== targetImages[0]
+
+          )
+
+        );
+
+      additionalTargetImages.push(
+        anotherTargetImage
       );
-      additionalTargetImages.push(anotherTargetImage);
+
     }
 
-    const combinedTargets = [
-      "<div style='display:inline-block; border:4px solid black; padding:0; margin-right:5px; width:100px; text-align:center;'>" +
-        "<div style='display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + targetImages[0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + targetImages[1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div></div>",
 
-      "<div style='display:inline-block; border:4px solid black; padding:0; margin-right:5px; width:100px; text-align:center;'>" +
-        "<div style='display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + additionalTargetImages[0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + additionalTargetImages[1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div></div>"
+    const combinedTargets = [
+
+      makeTargetPair(targetImages),
+
+      makeTargetPair(additionalTargetImages)
+
     ];
+
 
     let shuffledTargets;
     let correctPosition;
 
+
     if (Math.random() < 0.5) {
-      shuffledTargets = [combinedTargets[0], combinedTargets[1]];
+
+      shuffledTargets = [
+
+        combinedTargets[0],
+        combinedTargets[1]
+
+      ];
+
       correctPosition = 0;
+
     } else {
-      shuffledTargets = [combinedTargets[1], combinedTargets[0]];
+
+      shuffledTargets = [
+
+        combinedTargets[1],
+        combinedTargets[0]
+
+      ];
+
       correctPosition = 1;
+
     }
 
+
     stimuli.push({
-      stimulus:
-        "<div style='display:flex; flex-direction:column; align-items:center; margin-bottom:0; padding:10px;'>" +
-        "<div style='display:flex; justify-content:center;'>" +
 
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center; margin-right:10px;'>" +
-        "<img src='" + frameImages[0][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[0][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
+      stimulus: makeStimulus(frameImages),
 
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center; margin-right:10px;'>" +
-        "<img src='" + frameImages[1][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[1][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
-
-        "<div style='border:4px solid black; padding:0; width:100px; display:flex; flex-direction:column; align-items:center;'>" +
-        "<img src='" + frameImages[2][0] + "' width='140px' height='130px' style='margin-bottom:-15px;'/>" +
-        "<img src='" + frameImages[2][1] + "' width='140px' height='130px' style='margin-top:-25px;'/></div>" +
-        "</div>" +
-        "<div style='text-align:center; margin:20px; font-size:18px;'>どれが上のペアと一致しますか？</div>" +
-        "</div>",
       target: shuffledTargets,
+
       data: {
+
         no: (i + 1).toString(),
+
         stim_type: "lure",
+
         correct_position: correctPosition
+
       }
+
     });
+
   }
 
+
+  // ========================================
+  // SST 과제 실행
+  // ========================================
+
   const task_procedure = {
+
     timeline: [
+
+      // Fixation cross
+
       {
+
         type: jsPsychHtmlKeyboardResponse,
-        stimulus: "<p style='font-size:60pt;'>+</p>",
-        data: { stim_type: "stay" },
-       trial_duration: 1000,
+
+        stimulus:
+          "<p style='font-size:60pt;'>+</p>",
+
+        data: {
+          stim_type: "stay"
+        },
+
+        trial_duration: 1000,
+
         response_ends_trial: false
+
       },
+
+
+      // Symbol Search trial
+
       {
+
         type: jsPsychHtmlButtonResponse,
-        stimulus: jsPsych.timelineVariable("stimulus"),
-        choices: jsPsych.timelineVariable("target"),
-        button_html: '<button class="jspsych-btn" style="border:none; background:transparent; padding:0; margin:0 10px; box-shadow:none;">%choice%</button>',
+
+        stimulus:
+          jsPsych.timelineVariable("stimulus"),
+
+        choices:
+          jsPsych.timelineVariable("target"),
+
+        button_html:
+          '<button class="jspsych-btn" style="border:none; background:transparent; padding:0; margin:0 10px; box-shadow:none;">%choice%</button>',
+
         trial_duration: 20000,
-        data: jsPsych.timelineVariable("data"),
+
+        data:
+          jsPsych.timelineVariable("data"),
+
         on_finish: function(data) {
-          data.correct = Number(data.correct_position == data.response);
+
+          data.correct = Number(
+            data.correct_position == data.response
+          );
+
           data.participant_id = participant_id;
+
+          data.day = dayNumber;
+
+          data.task = "SST";
+
         }
+
       }
+
     ],
+
     timeline_variables: stimuli,
-    sample: { type: "fixed-repetitions", size: 1 }
+
+    sample: {
+      type: "fixed-repetitions",
+      size: 1
+    }
+
   };
 
-  const debrief = {
-    type: jsPsychHtmlButtonResponse,
-    stimulus: "<p>下の課題完了ボタンを押た後、ブラウザを閉じて<br>終了してください。ありがとうございました。</p>",
-    choices: ["課題完了"]
-  };
+
+  // ========================================
+  // DataPipe CSV 저장
+  // ========================================
 
   const save_data = {
+
     type: jsPsychPipe,
+
     action: "save",
+
     experiment_id: expID,
-    filename: () => `symbol_${participant_id}.csv`,
-    data_string: () => jsPsych.data.get().csv()
+
+    filename: () =>
+      `symbol_${participant_id}_day${dayNumber}.csv`,
+
+    data_string: () =>
+      jsPsych.data.get().csv()
+
   };
 
-const timeline = [
-  preload,        
-  fullscreen,
-  form_trial,
-  welcome,
-  instruction,
-  task_procedure,
-  debrief,
-  save_data
-];
+
+  // ========================================
+  // 전체 화면 종료
+  // ========================================
+
+  const exit_fullscreen = {
+
+    type: jsPsychFullscreen,
+
+    fullscreen_mode: false
+
+  };
+
+
+  // ========================================
+  // SST 과제 종료 화면
+  // ========================================
+
+  const debrief = {
+
+    type: jsPsychHtmlButtonResponse,
+
+    stimulus:
+      "<p style='font-size:24px;'>Symbol Search課題が終了しました。</p>" +
+
+      "<p style='font-size:20px;'>続いて、Dot Memory課題を実施してください。</p>" +
+
+      "<p style='font-size:18px;'>ありがとうございました。</p>",
+
+    choices: ["課題完了"]
+
+  };
+
+
+  // ========================================
+  // 전체 Timeline
+  // ========================================
+
+  const timeline = [
+
+    preload,
+
+    fullscreen,
+
+    form_trial,
+
+    day_selection,
+
+    welcome,
+
+    instruction,
+
+    task_procedure,
+
+    save_data,
+
+    exit_fullscreen,
+
+    debrief
+
+  ];
+
+
+  // ========================================
+  // 실험 시작
+  // ========================================
 
   jsPsych.run(timeline);
+
 </script>
+
 </html>
