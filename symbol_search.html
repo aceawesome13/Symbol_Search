@@ -686,35 +686,19 @@ const form_trial = {
   // ========================================
 
   const timeline = [
+  preload,
+  fullscreen,
+  form_trial,
+  welcome,
+  instruction,
+  task_procedure,
+  save_data,
+  exit_fullscreen,
+  debrief
+];
 
-    preload,
+jsPsych.run(timeline);
 
-    fullscreen,
-
-    form_trial,
-
-    day_selection,
-
-    welcome,
-
-    instruction,
-
-    task_procedure,
-
-    save_data,
-
-    exit_fullscreen,
-
-    debrief
-
-  ];
-
-
-  // ========================================
-  // 실험 시작
-  // ========================================
-
-  jsPsych.run(timeline);
 
 </script>
 
