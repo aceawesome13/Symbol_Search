@@ -68,60 +68,61 @@
   // 참가자 ID 입력
   // ========================================
 
-  const form_trial = {
-    type: jsPsychSurveyText,
+ 
+const form_trial = {
+  type: jsPsychSurveyText,
 
-    questions: [
-      {
-        prompt:
-          '<p style="font-size:24px;">参加者IDを入力してください</p>',
-        name: "ID",
-        required: true
-      }
-    ],
-
-    button_label: "次へ",
-
-    on_finish: function(data) {
-
-      participant_id = data.response.ID.trim();
-
-      jsPsych.data.addProperties({
-        participant_id: participant_id
-      });
-
+  questions: [
+    {
+      prompt:
+        '<p style="font-size:24px;">参加者IDを入力してください</p>',
+      name: "ID",
+      required: true
+    },
+    {
+      prompt:
+        '<p style="font-size:24px;">検査日を入力してください</p>' +
+        `<p>1～${TOTAL_DAYS}の数字を入力してください。</p>`,
+      name: "DAY",
+      required: true
     }
-  };
+  ],
 
+  button_label: "次へ",
 
-  // ========================================
-  // 검사일 선택
-  // ========================================
+  on_load: function() {
 
-  const day_selection = {
+    const inputs = document.querySelectorAll(
+      "#jspsych-survey-text-form input[type='text']"
+    );
 
-    type: jsPsychHtmlButtonResponse,
+    const idInput = inputs[0];
+    const dayInput = inputs[1];
 
-    stimulus:
-      '<p style="font-size:24px;">検査日を選択してください</p>',
+    idInput.pattern = ".*\\S.*";
 
-    choices: Array.from(
-      { length: TOTAL_DAYS },
-      (_, i) => `${i + 1}日目`
-    ),
+    dayInput.type = "number";
+    dayInput.min = "1";
+    dayInput.max = String(TOTAL_DAYS);
+    dayInput.step = "1";
 
-    on_finish: function(data) {
+  },
 
-      dayNumber = Number(data.response) + 1;
+  on_finish: function(data) {
 
-      jsPsych.data.addProperties({
-        participant_id: participant_id,
-        day: dayNumber,
-        task: "SST"
-      });
+    participant_id = data.response.ID.trim();
 
-    }
-  };
+    dayNumber = Number(data.response.DAY);
+
+    jsPsych.data.addProperties({
+      participant_id: participant_id,
+      day: dayNumber,
+      task: "SST"
+    });
+
+  }
+};
+
 
 
   // ========================================
